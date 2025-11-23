@@ -163,6 +163,26 @@ export const authService = {
       refresh_token: refreshToken
     });
     return response.data;
+  },
+
+  // OAuth - Google
+  getGoogleAuthUrl: async () => {
+    const response = await api.get('/auth/google');
+    return response;
+  },
+
+  // OAuth - Facebook
+  getFacebookAuthUrl: async () => {
+    const response = await api.get('/auth/facebook');
+    return response;
+  },
+
+  // Actualizar tipo de usuario
+  updateUserType: async (tipoUsuario) => {
+    const response = await api.put('/auth/update-type', {
+      tipo_usuario: tipoUsuario
+    });
+    return response;
   }
 };
 
@@ -216,6 +236,19 @@ export const configService = {
 
   getServicesByCategory: async (categoryId) => {
     const response = await api.get(`/config/categorias/${categoryId}/servicios`);
+    return response;
+  }
+};
+
+// Servicios de urgencias
+export const urgenciaService = {
+  getUrgencias: async () => {
+    const response = await api.get('/urgencias');
+    return response;
+  },
+
+  getUrgenciaById: async (id) => {
+    const response = await api.get(`/urgencias/${id}`);
     return response;
   }
 };

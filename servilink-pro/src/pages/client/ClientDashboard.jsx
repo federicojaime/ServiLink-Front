@@ -125,6 +125,31 @@ const ClientDashboard = () => {
           </p>
         </div>
 
+        {/* Botón para completar perfil de onboarding */}
+        {!user?.onboarding_completado && (
+          <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl shadow-lg p-6 mb-6 border border-blue-400">
+            <div className="flex items-start space-x-4">
+              <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center flex-shrink-0">
+                <Star className="w-6 h-6 text-blue-600" />
+              </div>
+              <div className="flex-1 text-white">
+                <h3 className="font-semibold text-lg mb-1">
+                  ✨ Completa tu perfil
+                </h3>
+                <p className="text-blue-100 text-sm mb-4">
+                  Mejora tu experiencia completando tu información de contacto y dirección
+                </p>
+                <button
+                  onClick={() => navigate('/client/onboarding')}
+                  className="bg-white text-blue-600 px-6 py-2.5 rounded-xl font-medium hover:bg-blue-50 transition-colors shadow-sm"
+                >
+                  Completar Ahora →
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Error message */}
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6">
@@ -207,8 +232,14 @@ const ClientDashboard = () => {
           )}
         </div>
 
-        {/* Botón cerrar sesión */}
-        <div className="text-center mt-8">
+        {/* Botones de navegación */}
+        <div className="text-center mt-8 space-y-3">
+          <button
+            onClick={() => navigate('/select-user-type')}
+            className="block w-full text-blue-600 text-sm font-medium hover:text-blue-700 py-2"
+          >
+            ¿Quieres ofrecer servicios? Cambia a Contratista
+          </button>
           <button
             onClick={logout}
             className="text-gray-500 text-sm hover:text-gray-700"

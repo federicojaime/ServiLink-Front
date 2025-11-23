@@ -26,27 +26,66 @@ export const AuthProvider = ({ children }) => {
     try {
       const token = localStorage.getItem('access_token');
       const savedUser = localStorage.getItem('user');
-      
-      if (token && savedUser) {
-        const userData = JSON.parse(savedUser);
-        setUser(userData);
-        setIsAuthenticated(true);
-        
-        // Verificar que el token siga siendo válido (sin reintentos automáticos)
+
+      console.log('=== checkAuth ejecutándose ===');
+      console.log('Tiene token:', !!token);
+      console.log('Tiene savedUser:', !!savedUser);
+      console.log('savedUser value:', savedUser);
+
+      // Si tenemos token, intentar autenticar
+      if (token) {
+        // Si hay usuario guardado, usarlo temporalmente
+        if (savedUser && savedUser !== 'undefined') {
+          try {
+            const userData = JSON.parse(savedUser);
+            setUser(userData);
+            setIsAuthenticated(true);
+            console.log('Usuario cargado desde localStorage:', userData);
+          } catch (e) {
+            console.error('Error parseando usuario guardado:', e);
+          }
+        }
+
+        // Intentar obtener el perfil actualizado del servidor
         try {
+          console.log('Obteniendo perfil del servidor...');
           const profileResponse = await authService.getProfile();
-          if (profileResponse.success) {
+          console.log('Respuesta de getProfile en checkAuth:', profileResponse);
+
+          if (profileResponse.success && profileResponse.data && profileResponse.data.user) {
             const updatedUser = profileResponse.data.user;
-            if (JSON.stringify(updatedUser) !== JSON.stringify(userData)) {
-              setUser(updatedUser);
-              localStorage.setItem('user', JSON.stringify(updatedUser));
+            console.log('Usuario actualizado del servidor:', updatedUser);
+            setUser(updatedUser);
+            localStorage.setItem('user', JSON.stringify(updatedUser));
+            setIsAuthenticated(true);
+          } else {
+            // El backend respondió pero sin datos del usuario
+            console.warn('Backend respondió sin datos de usuario');
+            // Si ya teníamos un usuario guardado, mantenerlo
+            if (savedUser && savedUser !== 'undefined') {
+              console.log('Manteniendo sesión con usuario guardado');
+              setIsAuthenticated(true);
+            } else {
+              // Si no hay datos de usuario en ningún lado, marcar como no autenticado
+              // pero NO hacer logout porque los tokens son válidos
+              console.warn('No hay datos de usuario disponibles');
+              setIsAuthenticated(false);
             }
           }
         } catch (error) {
-          // Si el token es inválido, hacer logout silencioso
-          console.warn('Token inválido durante checkAuth, haciendo logout silencioso');
-          silentLogout();
+          console.warn('Error obteniendo perfil en checkAuth:', error);
+          // Si falla pero tenemos un usuario guardado, mantener la sesión
+          if (savedUser && savedUser !== 'undefined') {
+            console.log('Manteniendo sesión con usuario guardado');
+            setIsAuthenticated(true);
+          } else {
+            // Si no hay usuario guardado y falla el perfil, mantener tokens pero no autenticar
+            console.warn('No hay usuario guardado y falló getProfile');
+            setIsAuthenticated(false);
+          }
         }
+      } else {
+        console.log('No hay token, usuario no autenticado');
       }
     } catch (error) {
       console.error('Error verificando autenticación:', error);
@@ -191,6 +230,70 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const loginWithOAuth = async (accessToken, refreshToken) => {
+    try {
+      setLoading(true);
+
+      console.log('=== loginWithOAuth iniciado ===');
+      console.log('Access Token recibido:', accessToken ? 'Sí' : 'No');
+      console.log('Refresh Token recibido:', refreshToken ? 'Sí' : 'No');
+
+      // Guardar tokens
+      localStorage.setItem('access_token', accessToken);
+      localStorage.setItem('refresh_token', refreshToken);
+
+      console.log('Tokens guardados en localStorage');
+      console.log('Llamando a authService.getProfile()...');
+
+      // Obtener datos del usuario
+      const response = await authService.getProfile();
+
+      console.log('Respuesta de getProfile:', response);
+
+      if (response.success) {
+        const userData = response.data.user;
+
+        console.log('Datos del usuario obtenidos:', userData);
+        console.log('🔴 TIPO DE USUARIO:', userData.tipo_usuario);
+        console.log('🔴 TIPO DE USUARIO ID:', userData.tipo_usuario_id);
+        console.log('🔴 ROL:', userData.rol);
+
+        // Guardar usuario
+        localStorage.setItem('user', JSON.stringify(userData));
+
+        // Actualizar estado
+        setUser(userData);
+        setIsAuthenticated(true);
+
+        console.log('✅ Usuario guardado y autenticado correctamente');
+        console.log('✅ Debería ir a:',
+          userData.tipo_usuario === 'contratista' || userData.tipo_usuario_id === 2
+            ? 'CONTRACTOR DASHBOARD'
+            : 'CLIENT DASHBOARD'
+        );
+
+        return { success: true, user: userData };
+      } else {
+        throw new Error(response.message || 'Error al obtener datos del usuario');
+      }
+    } catch (error) {
+      console.error('=== Error en loginWithOAuth ===');
+      console.error('Error completo:', error);
+      console.error('Error response:', error.response);
+      console.error('Error message:', error.message);
+
+      // NO limpiar tokens inmediatamente, puede ser un error temporal
+      // Solo registrar el error
+
+      return {
+        success: false,
+        message: error.response?.data?.message || error.message || 'Error al procesar login OAuth'
+      };
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const value = {
     user,
     loading,
@@ -200,7 +303,8 @@ export const AuthProvider = ({ children }) => {
     logout,
     updateUser,
     checkAuth,
-    refreshProfile
+    refreshProfile,
+    loginWithOAuth
   };
 
   return (

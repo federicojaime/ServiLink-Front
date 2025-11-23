@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
-  base: '/servi-link/', // Establece el base path
+  base: process.env.NODE_ENV === 'production' ? '/servi-link/' : '/', // Base path solo en producción
   server: {
     port: 3000,
     host: true

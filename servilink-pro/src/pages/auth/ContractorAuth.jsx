@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import OAuthButtons from '../../components/OAuthButtons';
 
 const ContractorAuth = () => {
     const navigate = useNavigate();
@@ -12,6 +13,7 @@ const ContractorAuth = () => {
         password: ''
     });
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -118,6 +120,16 @@ const ContractorAuth = () => {
                 >
                     Crear una Cuenta Nueva
                 </button>
+
+                {/* Botones OAuth */}
+                <OAuthButtons onError={(message) => setError(message)} />
+
+                {/* Mostrar error si existe */}
+                {error && (
+                    <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                        <p className="text-sm text-red-600">{error}</p>
+                    </div>
+                )}
             </div>
         </div>
     );

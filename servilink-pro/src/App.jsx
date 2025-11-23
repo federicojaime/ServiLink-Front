@@ -2,6 +2,8 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+// import GeminiChatbot from './components/GeminiChatbot';  // Requiere API Key válida
+import SimpleChatbot from './components/SimpleChatbot';  // Sin API, respuestas predefinidas
 
 // Pages
 import Home from './pages/Home';
@@ -9,6 +11,8 @@ import ClientAuth from './pages/auth/ClientAuth';
 import ClientRegister from './pages/auth/ClientRegister';
 import ContractorAuth from './pages/auth/ContractorAuth';
 import ContractorRegister from './pages/auth/ContractorRegister';
+import OAuthCallback from './pages/auth/OAuthCallback';
+import SelectUserType from './pages/auth/SelectUserType';
 
 // Client Pages
 import ClientDashboard from './pages/client/ClientDashboard';
@@ -75,17 +79,17 @@ const PublicRoute = ({ children }) => {
   if (isAuthenticated && user) {
     // Verificar si necesita completar onboarding
     if (user.onboarding_completado === false) {
-      if (user.tipo_usuario === 'cliente') {
+      if (user.tipo_usuario === 'cliente' || user.tipo_usuario_id === 1) {
         return <Navigate to="/client/onboarding" replace />;
-      } else if (user.tipo_usuario === 'contratista') {
+      } else if (user.tipo_usuario === 'contratista' || user.tipo_usuario_id === 2) {
         return <Navigate to="/contractor/onboarding" replace />;
       }
     }
-    
+
     // Redirigir según tipo de usuario
-    if (user.tipo_usuario === 'cliente') {
+    if (user.tipo_usuario === 'cliente' || user.tipo_usuario_id === 1) {
       return <Navigate to="/client/dashboard" replace />;
-    } else if (user.tipo_usuario === 'contratista') {
+    } else if (user.tipo_usuario === 'contratista' || user.tipo_usuario_id === 2) {
       return <Navigate to="/contractor/dashboard" replace />;
     }
   }
@@ -133,13 +137,25 @@ function AppRoutes() {
         } 
       />
 
-      <Route 
-        path="/contractor/register" 
+      <Route
+        path="/contractor/register"
         element={
           <PublicRoute>
             <ContractorRegister />
           </PublicRoute>
-        } 
+        }
+      />
+
+      {/* Ruta de callback OAuth */}
+      <Route
+        path="/oauth/callback"
+        element={<OAuthCallback />}
+      />
+
+      {/* Ruta de selección de tipo de usuario */}
+      <Route
+        path="/select-user-type"
+        element={<SelectUserType />}
       />
 
       {/* Rutas de onboarding */}
@@ -324,11 +340,17 @@ function AppRoutes() {
 }
 
 function App() {
+  // Usar basename solo en producción
+  const basename = import.meta.env.VITE_NODE_ENV === 'production' ? '/servi-link' : '';
+
   return (
     <AuthProvider>
-      <Router basename="/servi-link">
+      <Router basename={basename}>
         <div className="App">
           <AppRoutes />
+          {/* Chatbot - Disponible en todas las páginas */}
+          {/* Usa SimpleChatbot (sin API) o GeminiChatbot (requiere API Key) */}
+          <SimpleChatbot />
         </div>
       </Router>
     </AuthProvider>

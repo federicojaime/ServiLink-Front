@@ -60,7 +60,14 @@ const ContractorAvailability = () => {
       }
     } catch (error) {
       console.error('Error cargando disponibilidad:', error);
-      setError('Error de conexión al cargar horarios');
+
+      // Detectar error 500 de base de datos
+      if (error.response?.status === 500) {
+        setError('⚠️ La tabla de horarios no está configurada en el backend. Contacta al administrador para crear la tabla "horarios_disponibilidad".');
+      } else {
+        setError('Error de conexión al cargar horarios. Por favor intenta más tarde.');
+      }
+
       // Datos por defecto si falla la API
       setAvailabilityData([]);
     } finally {

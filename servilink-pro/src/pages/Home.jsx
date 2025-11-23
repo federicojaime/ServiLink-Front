@@ -1,9 +1,35 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Wrench } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 const Home = () => {
     const navigate = useNavigate();
+    const { isAuthenticated, user, loading } = useAuth();
+
+    // Redirigir automáticamente si ya está logueado
+    useEffect(() => {
+        if (isAuthenticated && user) {
+            // Redirigir según el tipo de usuario
+            if (user.tipo_usuario === 'cliente' || user.tipo_usuario_id === 1) {
+                navigate('/client/dashboard', { replace: true });
+            } else if (user.tipo_usuario === 'contratista' || user.tipo_usuario_id === 2) {
+                navigate('/contractor/dashboard', { replace: true });
+            }
+        }
+    }, [isAuthenticated, user, navigate]);
+
+    // Mostrar pantalla de carga mientras verifica autenticación
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white flex items-center justify-center">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                    <p className="text-gray-600">Cargando...</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">

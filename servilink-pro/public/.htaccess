@@ -1,0 +1,8 @@
+# Redireccionar /oauth/callback a la página de puente OAuth
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Redireccionar /oauth/callback a /servi-link/oauth-redirect.html preservando query string
+    RewriteCond %{REQUEST_URI} ^/oauth/callback$
+    RewriteRule ^(.*)$ /servi-link/oauth-redirect.html [L,QSA]
+</IfModule>

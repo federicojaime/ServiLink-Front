@@ -82,7 +82,8 @@ const ServiceDetails = () => {
       }
     } catch (error) {
       console.error('Error procesando con AI:', error);
-      alert('Error al procesar con AI. Continuando sin asistencia.');
+      // Silencioso: la funcionalidad de AI es opcional
+      // No mostrar alerta porque no afecta el flujo principal
     } finally {
       setProcessingAI(false);
     }
@@ -163,19 +164,24 @@ const ServiceDetails = () => {
   };
 
   const handleSubmit = async () => {
+    // Validar que haya descripción O items en el carrito
     if (!description.trim() && cartItems.length === 0) {
       alert('Por favor describe el problema o agrega servicios al carrito');
       return;
     }
 
     setLoading(true);
-    
+
     try {
+      // Si no hay descripción pero hay items, generar una descripción automática
+      const finalDescription = description.trim() ||
+        `Solicitud de servicio: ${cartItems.map(i => i.nombre).join(', ')}`;
+
       const requestData = {
         cliente_id: user?.id || 1,
         categoria_id: selectedCategory?.id || 2,
         titulo: selectedService?.nombre || 'Solicitud de servicio',
-        descripcion: description,
+        descripcion: finalDescription,
         direccion_servicio: 'Av. Corrientes 1234, CABA',
         latitud: -34.6037,
         longitud: -58.3816,
